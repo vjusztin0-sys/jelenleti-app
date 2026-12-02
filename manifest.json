@@ -3,7 +3,7 @@
   "short_name": "Workplace",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0d0f0e",
-  "theme_color": "#1e5a3a",
+  "background_color": "#F3F6F8",
+  "theme_color": "#263B50",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
