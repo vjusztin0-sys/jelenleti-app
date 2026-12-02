@@ -321,7 +321,8 @@ async function logout(){if(ch){sb.removeChannel(ch);ch=null}await sb.auth.signOu
 function go(v){V=v;draw();if(v=='ph')loadPh();if(v=='map')mapEnter()}
 
 /* ---------- Basic / Advanced ---------- */
-const BAS=()=>!!D&&D.mode=='basic';
+/* alapértelmezés: Basic. Csak akkor Advanced, ha a felhasználó kifejezetten azt választotta (D.mode=='adv'); ez mentődik és marad, amíg vissza nem állítja */
+const BAS=()=>!!D&&D.mode!='adv';
 const NAVI=()=>{const a=[['home','Kezdőlap'],['p','Jelenléti'],['t','Tankolás'],['cal','Naptár'],['map','Térkép'],['ph','Fényképek'],['b','Bérszámfejtés','Bér'],['prof','Profil']];
  return BAS()?a.filter(x=>['p','t','ph','prof'].includes(x[0])):a};
 function setMode(v){D.mode=v;save();draw()}
@@ -723,7 +724,7 @@ async function imp(inp,want){const f=inp.files[0];inp.value='';if(!f)return;
 
 function prof(){const M=MC||noMC('');
  return `<h2>Profil</h2><div class="card"><label>Teljes név<br><input value="${esc(D.name)}" onchange="D.name=this.value.trim();save()"></label></div>
- <div class="card"><h3>Mód</h3><select onchange="setMode(this.value)">${opts([['adv','Advanced'],['basic','Basic']],D.mode||'adv')}</select><p><small>Basic: csak Jelenléti, Tankolás, Fényképek (és a Profil). Advanced: minden menüpont.</small></p></div>
+ <div class="card"><h3>Mód</h3><select onchange="setMode(this.value)">${opts([['adv','Advanced'],['basic','Basic']],D.mode||'basic')}</select><p><small>Basic: csak Jelenléti, Tankolás, Fényképek (és a Profil). Advanced: minden menüpont.</small></p></div>
  <div class="card"><h3>E-mail küldés (saját Gmail)</h3>
  <p><label>Saját Gmail-cím (erről megy a levél)<br><input id="ms" value="${esc(M.sender_email)}"></label></p>
  <p><label>Fogadó e-mail cím<br><input id="mr" value="${esc(M.recipient_email)}"></label></p>
