@@ -78,10 +78,7 @@ main{padding:14px 12px calc(84px + env(safe-area-inset-bottom))}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
-let RECOV=/type=recovery/.test(location.hash),UE='',CO=[],COERR='',REG=false;
 const sb=supabase.createClient('https://mdtfbyusnawqhmyatlxe.supabase.co','sb_publishable_VNDuXu5-9NkohXIanJY-Sw_doqjCuZn');
-sb.auth.onAuthStateChange(ev=>{if(ev=='PASSWORD_RECOVERY'){RECOV=true;draw()}});
-const uname=u=>(u.user_metadata&&u.user_metadata.username)||u.email.split('@')[0];
 const mail=u=>u.toLowerCase().replace(/[^a-z0-9._-]/g,'')+'@vd-app.hu';
 pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 
@@ -104,6 +101,8 @@ const lsel=()=>`<select class="lg" aria-label="Language" onchange="setLang(this.
 const HE={'Neujahr':"New Year's Day",'Karfreitag':'Good Friday','Ostersonntag':'Easter Sunday','Ostermontag':'Easter Monday','Tag der Arbeit':'Labour Day','Christi Himmelfahrt':'Ascension Day','Pfingstsonntag':'Whit Sunday','Pfingstmontag':'Whit Monday','Tag der Deutschen Einheit':'German Unity Day','1. Weihnachtstag':'Christmas Day','2. Weihnachtstag':'Boxing Day','Heilige Drei Könige':'Epiphany','Internationaler Frauentag':"International Women's Day",'Fronleichnam':'Corpus Christi','Mariä Himmelfahrt':'Assumption Day','Weltkindertag':"World Children's Day",'Reformationstag':'Reformation Day','Allerheiligen':"All Saints' Day",'Buß- und Bettag':'Day of Repentance and Prayer'};
 /* magyar szöveg -> [angol, német]; amit itt nem találunk, magyarul marad */
 const DICT={
+'Nézet':['View','Ansicht'],'Mód':['Mode','Modus'],
+'Basic: csak Jelenléti, Tankolás, Fényképek (és a Profil). Advanced: minden menüpont.':['Basic: only Attendance, Fueling, Photos (and Profile). Advanced: all menu items.','Basic: nur Anwesenheit, Tanken, Fotos (und Profil). Advanced: alle Menüpunkte.'],
 'Kezdőlap':['Home','Startseite'],'Jelenléti':['Attendance','Anwesenheit'],'Tankolás':['Fueling','Tanken'],'Naptár':['Calendar','Kalender'],'Térkép':['Map','Karte'],'Fényképek':['Photos','Fotos'],'Bérszámfejtés':['Payroll','Lohnabrechnung'],'Bér':['Pay','Lohn'],'Profil':['Profile','Profil'],'Kilépés':['Log out','Abmelden'],
 'Felhasználónév':['Username','Benutzername'],'Jelszó (min. 6 karakter)':['Password (min. 6 characters)','Passwort (mind. 6 Zeichen)'],'Belépés':['Log in','Anmelden'],'Regisztráció':['Sign up','Registrieren'],
 'Töltsd ki mindkét mezőt':['Please fill in both fields','Bitte beide Felder ausfüllen'],'Sikertelen belépés vagy nincs kapcsolat':['Login failed or no connection','Anmeldung fehlgeschlagen oder keine Verbindung'],
@@ -123,7 +122,7 @@ const DICT={
 'Törlöd az alkalmazásjelszót? Az automatikus küldés is kikapcsol.':['Delete the app password? Automatic sending will also be turned off.','App-Passwort löschen? Der automatische Versand wird ebenfalls deaktiviert.'],
 'Előbb add meg a Profilban a címeket és az alkalmazásjelszót.':['First enter the addresses and the app password in your Profile.','Gib zuerst im Profil die Adressen und das App-Passwort an.'],
 'Erre a hónapra még nincs jelenléti ív, ezért minden érték nulla.':['There is no attendance sheet for this month yet, so all values are zero.','Für diesen Monat gibt es noch keinen Anwesenheitsbogen, daher sind alle Werte null.'],
-'Nap':['Day','Tag'],'Óra':['Hours','Std.'],'Bruttó €':['Gross €','Brutto €'],'Nettó €':['Net €','Netto €'],
+'Nap':['Day','Tag'],'Óra':['Hours','Std.'],'Bruttó €':['Gross €','Brutto €'],'Nettó €':['Net €','Netto €'],'Ü':['H','F'],
 'Havi összesítés (bérpapír szerint)':['Monthly summary (as on the payslip)','Monatsübersicht (laut Lohnabrechnung)'],
 'Netto-Verdienst (bérpapír szerint)':['Netto-Verdienst (as on the payslip)','Netto-Verdienst (laut Lohnabrechnung)'],
 'Várható kifizetés összesen':['Expected total payout','Voraussichtliche Auszahlung gesamt'],
@@ -131,6 +130,7 @@ const DICT={
 'Órabér € (minimálbér)':['Hourly wage € (minimum wage)','Stundenlohn € (Mindestlohn)'],'Pótlékok alapórabére €':['Base hourly rate for surcharges €','Grundstundenlohn für Zuschläge €'],'Spesen €/nap (adómentes)':['Spesen €/day (tax-free)','Spesen €/Tag (steuerfrei)'],'Szombat fix nettó €':['Saturday fixed net €','Samstag Fixbetrag netto €'],
 'Szabadság/beteg nap órái (0 = a hónap átlaga)':['Hours for vacation/sick days (0 = monthly average)','Stunden pro Urlaubs-/Krankheitstag (0 = Monatsdurchschnitt)'],
 'A szombati órák is órabéresek (alapból: csak a fix összeg)':['Saturday hours are also paid hourly (default: fixed amount only)','Samstagsstunden werden auch nach Stundenlohn bezahlt (Standard: nur der Fixbetrag)'],
+'Hétköznapra eső ünnepnap fizetett, ha nem dolgoztál':['Public holidays on weekdays are paid if you did not work','Feiertage unter der Woche werden bezahlt, wenn nicht gearbeitet wurde'],
 'Tartomány':['State','Bundesland'],'országos ünnepnap':['nationwide public holiday','bundesweiter Feiertag'],'ma':['today','heute'],'országos':['nationwide','bundesweit'],'tartományi':['state','Land'],'ünnepnap:':['public holiday:','Feiertag:'],
 'Túraszám':['Tour number','Tour-Nr.'],'Mentett túrák…':['Saved tours…','Gespeicherte Touren…'],'Túra törlése':['Delete tour','Tour löschen'],'Típus':['Type','Typ'],'Név':['Name','Name'],'Megjegyzés':['Note','Notiz'],'(opcionális)':['(optional)','(optional)'],
 'Utca házszám, PLZ város':['Street no., postcode city','Straße Hausnr., PLZ Ort'],'Cím felvétele':['Add address','Adresse hinzufügen'],'📍 Gombostű a térképre':['📍 Pin on the map','📍 Pin auf der Karte'],'Koppints a térképre…':['Tap on the map…','Auf die Karte tippen…'],
@@ -152,30 +152,6 @@ const DICT={
 '✔ A jelszó el van mentve':['✔ The password is saved','✔ Das Passwort ist gespeichert'],'Jelszó törlése':['Delete password','Passwort löschen'],'Alkalmazásjelszó':['App password','App-Passwort'],'Jelszó mentése és kipróbálása':['Save and test password','Passwort speichern und testen'],
 'Előző hónap küldése most':['Send previous month now','Vormonat jetzt senden'],'Mentett útvonalak':['Saved routes','Gespeicherte Routen'],'Mentett LKW számok':['Saved LKW numbers','Gespeicherte LKW-Nummern'],'Mentett Kennzeichen':['Saved license plates','Gespeicherte Kennzeichen'],'üres':['empty','leer']
 };
-Object.assign(DICT,{
-'Elfelejtett jelszó':['Forgot password','Passwort vergessen'],
-'Felhasználónév vagy e-mail':['Username or email','Benutzername oder E-Mail'],
-'E-mail (csak regisztrációhoz)':['Email (sign-up only)','E-Mail (nur zur Registrierung)'],
-'Új jelszó beállítása':['Set new password','Neues Passwort festlegen'],
-'Új jelszó':['New password','Neues Passwort'],
-'Új jelszó még egyszer':['New password again','Neues Passwort wiederholen'],
-'Adj meg érvényes e-mail címet.':['Enter a valid email address.','Gib eine gültige E-Mail-Adresse an.'],
-'Add meg az e-mail címedet, erre küldjük a jelszó-visszaállító linket:':['Enter your email address; we will send the password reset link to it:','Gib deine E-Mail-Adresse an; dorthin senden wir den Link zum Zurücksetzen:'],
-'Ha ez az e-mail cím regisztrálva van, elküldtük a jelszó-visszaállító linket.':['If this email address is registered, we have sent the password reset link.','Wenn diese E-Mail-Adresse registriert ist, haben wir den Link zum Zurücksetzen gesendet.'],
-'A jelszó legalább 6 karakter legyen.':['The password must be at least 6 characters.','Das Passwort muss mindestens 6 Zeichen haben.'],
-'A két jelszó nem egyezik.':['The two passwords do not match.','Die beiden Passwörter stimmen nicht überein.'],
-'Az új jelszó mentve.':['The new password is saved.','Das neue Passwort ist gespeichert.'],
-'Erősítsd meg az e-mail címedet a levélben kapott linkkel, utána lépj be.':['Confirm your email address with the link in the email, then log in.','Bestätige deine E-Mail-Adresse mit dem Link in der E-Mail und melde dich dann an.'],
-'A link lejárt vagy érvénytelen, kérj újat.':['The link has expired or is invalid; request a new one.','Der Link ist abgelaufen oder ungültig; fordere einen neuen an.'],
-'E-mail cím (erre jön a jelszó-visszaállító link)':['Email address (the password reset link is sent here)','E-Mail-Adresse (hierhin kommt der Link zum Zurücksetzen)'],'Erre a címre jön a jelszó-visszaállító link is.':['The password reset link is also sent to this address.','An diese Adresse wird auch der Link zum Zurücksetzen gesendet.'],
-'E-mail cím mentése':['Save email address','E-Mail-Adresse speichern'],
-'Az elfelejtett jelszóhoz valódi e-mail cím kell. Mentés után ezzel is be tudsz lépni.':['A real email address is needed for password reset. After saving, you can also log in with it.','Für das Zurücksetzen des Passworts wird eine echte E-Mail-Adresse benötigt. Nach dem Speichern kannst du dich auch damit anmelden.'],
-'Mentve. Ha a rendszer megerősítést kér, kattints a levélben kapott linkre.':['Saved. If asked to confirm, click the link in the email.','Gespeichert. Falls eine Bestätigung verlangt wird, klicke auf den Link in der E-Mail.'],
-'Cég':['Company','Firma'],'Cég hozzáadása':['Add company','Firma hinzufügen'],'Új cég neve':['New company name','Name der neuen Firma'],
-'Törlöd a céget a közös listából? Mindenki számára törlődik.':['Delete the company from the shared list? It will be deleted for everyone.','Firma aus der gemeinsamen Liste löschen? Sie wird für alle gelöscht.'],
-'Ez a felhasználónév már foglalt.':['This username is already taken.','Dieser Benutzername ist bereits vergeben.'],'A felhasználónév nem tartalmazhat @ jelet.':['The username cannot contain an @ sign.','Der Benutzername darf kein @-Zeichen enthalten.'],
-'Alapbér € (havi)':['Base pay € (monthly)','Grundlohn € (monatlich)'],'Alapbér óraszáma':['Base pay hours','Grundlohn-Stunden']
-});
 const RULES=[
 [/^Szia(.*)!$/,'Hi$1!','Hallo$1!'],
 [/^(🔔 )Ma:/,'$1Today:','$1Heute:'],[/^(🔔 )Holnap:/,'$1Tomorrow:','$1Morgen:'],[/^(🔔 )(\d+) nap múlva:/,'$1In $2 days:','$1In $2 Tagen:'],
@@ -193,18 +169,14 @@ const RULES=[
 [/^Túra: (.*)$/,'Tour: $1','Tour: $1'],[/^(\d+) gombostű$/,'$1 pins','$1 Pins'],
 [/^Törlöd a\(z\) (.*) túrát\? Mindenki számára törlődik\.$/,'Delete tour $1? It will be deleted for everyone.','Tour $1 löschen? Sie wird für alle gelöscht.'],
 [/^A közös adatbázis nem érhető el: /,'The shared database is not available: ','Die gemeinsame Datenbank ist nicht erreichbar: '],
-[/^A közös cégek listája nem érhető el: /,'The shared company list is not available: ','Die gemeinsame Firmenliste ist nicht erreichbar: '],
 [/^Írd be a túraszámot\.[\s\S]*$/,'Enter the tour number. If the tour does not exist yet, it is created with the first pin or note, and from then on everyone can see it.','Gib die Tour-Nr. ein. Gibt es die Tour noch nicht, wird sie mit dem ersten Pin oder der ersten Information angelegt und ist dann für alle sichtbar.'],
-[/^Alapbér: (.+) óra$/,'Base pay: $1 h','Grundlohn: $1 Std.'],
-[/^Túlóra: (.+) óra × (.+)$/,'Overtime: $1 h × $2','Überstunden: $1 Std. × $2'],
-[/^Szabadság\/beteg: (\d+) nap × (.+) óra × (.+)$/,'Vacation/sick: $1 days × $2 h × $3','Urlaub/krank: $1 Tage × $2 Std. × $3'],
 [/^Órabér: (.+) óra × (.+)$/,'Hourly wage: $1 h × $2','Stundenlohn: $1 Std. × $2'],
 [/^023 SFN pflichtig \(szabadság éjszakai pótléka, (\d+) nap\)$/,'023 SFN pflichtig (night surcharge for vacation, $1 days)','023 SFN pflichtig (Nachtzuschlag für Urlaub, $1 Tage)'],
 [/^003\/008 Spesen, adómentes \((\d+) nap × (.+)\)$/,'003/008 Spesen, tax-free ($1 days × $2)','003/008 Spesen, steuerfrei ($1 Tage × $2)'],
 [/ óra, adómentes\)$/,' h, tax-free)',' Std., steuerfrei)'],
 [/^Levonások \(becsült, Steuerklasse (.+)\)$/,'Deductions (estimated, Steuerklasse $1)','Abzüge (geschätzt, Steuerklasse $1)'],
 [/^Szombat fix, nettó \((.+)\)$/,'Saturday fixed, net ($1)','Samstag Fixbetrag, netto ($1)'],
-[/^★ ünnepnap[\s\S]*$/,'★ public holiday (according to the selected Bundesland). U vacation (also on public holidays), K sick: on these days pay is based on the monthly average hours. Saturday: fixed net amount, no hourly wage. The daily net is derived proportionally from the monthly deductions. Night and Sunday/holiday surcharges and the SFN-liable amount are only added below.','★ Feiertag (laut gewähltem Bundesland). U Urlaub (auch an Feiertagen), K krank: an diesen Tagen wird mit der durchschnittlichen Monatsstundenzahl bezahlt. Samstag: fester Nettobetrag, ohne Stundenlohn. Das Tagesnetto wird anteilig aus den Monatsabzügen berechnet. Nacht- und Sonntags-/Feiertagszuschläge sowie der SFN-pflichtige Betrag werden erst unten hinzugefügt.'],
+[/^★ ünnepnap[\s\S]*$/,'★ public holiday (according to the selected Bundesland). U vacation, K sick, H paid public holiday: on these days pay is based on the monthly average hours. Saturday: fixed net amount, no hourly wage. The daily net is derived proportionally from the monthly deductions. Night and Sunday/holiday surcharges and the SFN-liable amount are only added below.','★ Feiertag (laut gewähltem Bundesland). U Urlaub, K krank, F bezahlter Feiertag: an diesen Tagen wird mit der durchschnittlichen Monatsstundenzahl bezahlt. Samstag: fester Nettobetrag, ohne Stundenlohn. Das Tagesnetto wird anteilig aus den Monatsabzügen berechnet. Nacht- und Sonntags-/Feiertagszuschläge sowie der SFN-pflichtige Betrag werden erst unten hinzugefügt.'],
 [/^Becslés\. Alapok:[\s\S]*$/,'Estimate. Basis: Lohnsteuer per the 2026 BMF Programmablaufplan (§ 32a EStG tariff, Vorsorgepauschale, Pauschbeträge); surcharges per § 3b EStG (night 20:00–06:00: 25%, 00:00–04:00 for shifts started before midnight: 40%, Sunday 50%, public holiday 125%, from 14:00 on 24 Dec, 25–26 Dec and 1 May: 150%, from 14:00 on 31 Dec: 125%). The Kinderfreibetrag only affects church tax and the Soli and is not calculated. The payslip is authoritative.','Schätzung. Grundlagen: Lohnsteuer nach dem BMF-Programmablaufplan 2026 (Tarif § 32a EStG, Vorsorgepauschale, Pauschbeträge); Zuschläge nach § 3b EStG (Nacht 20–6 Uhr: 25 %, 0–4 Uhr bei vor Mitternacht begonnener Schicht: 40 %, Sonntag 50 %, Feiertag 125 %, 24.12. ab 14 Uhr, 25./26.12. und 1.5.: 150 %, 31.12. ab 14 Uhr: 125 %). Der Kinderfreibetrag wirkt sich nur auf Kirchensteuer und Soli aus und wird nicht berechnet. Maßgeblich ist die Lohnabrechnung.']
 ];
 function tr(s){
@@ -289,7 +261,6 @@ const dur=w=>(!w||!w.b||!w.e)?null:Math.max(0,(mi(w.e)-mi(w.b)+1440)%1440-(+w.p|
 const fmt=m=>m==null?'':Math.floor(m/60)+':'+p2(m%60);
 const tot=s=>{let t=0;for(const k in s.rows)t+=dur(s.rows[k])||0;return t};
 const uid=()=>D.id,fn=s=>(s.t=='p'?'jelenleti':'tankolas')+'_'+s.y+'-'+p2(s.m+1);
-const co=s=>s.company!==undefined?s.company:(D.company||'');
 const b64=d=>d.output('datauristring').split(',')[1];
 const dl=k=>D[k].map(x=>`<option value="${esc(x)}">`).join('');
 
@@ -318,8 +289,6 @@ async function saveMailCfg(){
  if(a&&!hp)return alert('Az automatikus küldéshez előbb mentsd el az alkalmazásjelszót.');
  const{error}=await sb.from('vd_mail').upsert({user_id:MC.user_id,sender_email:s,recipient_email:r,auto:a,day:d,has_pass:hp});
  if(error)return alert(error.message);
- if(!hasMail()&&gm(s)){const{error:e2}=await sb.auth.updateUser({email:s,data:{username:cur}},{emailRedirectTo:location.origin+location.pathname});
-  if(e2)alert(e2.message);else{const{data:{user}}=await sb.auth.getUser();UE=user.email}}
  await loadMail();draw();alert('Mentve.')}
 async function savePass(){const p=$('#mp').value.trim();
  if(!p)return alert('Írd be az alkalmazásjelszót.');
@@ -333,58 +302,51 @@ async function sendSheet(){
  clearTimeout(st);await push();
  try{const r=await call({y:S.y,m:S.m});alert(`Elküldve (${r.sent} ív, ${r.photos} kép) ide: ${r.to}`)}catch(e){alert(e.message)}}
 
-/* ---------- belépés, regisztráció, elfelejtett jelszó ---------- */
-function login(){$('#app').innerHTML=`<main style="max-width:380px;margin:auto"><div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="color:#4caf7a;margin:0">Workplace</h2>${lsel()}</div><p><input id="u" placeholder="${REG?'Felhasználónév':'Felhasználónév vagy e-mail'}" autocomplete="username"></p>${REG?'<p><input id="e" type="email" placeholder="E-mail cím (erre jön a jelszó-visszaállító link)" autocomplete="email"></p>':''}<p><input id="p" type="password" placeholder="Jelszó (min. 6 karakter)" autocomplete="${REG?'new-password':'current-password'}"></p><div class="row">${REG?'<button onclick="auth(1)">Regisztráció</button><button class="g" onclick="REG=false;draw()">Mégse</button>':'<button onclick="auth(0)">Belépés</button><button class="g" onclick="REG=true;draw()">Regisztráció</button>'}</div>${REG?'':'<p><button class="g" onclick="forgot()">Elfelejtett jelszó</button></p>'}</div></main>`}
-async function auth(reg){const u=$('#u').value.trim(),p=$('#p').value,e=reg?$('#e').value.trim().toLowerCase():'';
+function login(){$('#app').innerHTML=`<main style="max-width:380px;margin:auto"><div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="color:#4caf7a;margin:0">Workplace</h2>${lsel()}</div><p><input id="u" placeholder="Felhasználónév"></p><p><input id="p" type="password" placeholder="Jelszó (min. 6 karakter)"></p><div class="row"><button onclick="auth(0)">Belépés</button><button class="g" onclick="auth(1)">Regisztráció</button></div></div></main>`}
+async function auth(reg){const u=$('#u').value.trim(),p=$('#p').value;
  if(!u||!p)return alert('Töltsd ki mindkét mezőt');
- let r;
- if(reg){if(!em(e))return alert('Adj meg érvényes e-mail címet.');
-  if(u.includes('@'))return alert('A felhasználónév nem tartalmazhat @ jelet.');
-  try{const{data:ex}=await sb.rpc('email_for_username',{u});if(ex)return alert('Ez a felhasználónév már foglalt.')}catch(x){}
-  r=await sb.auth.signUp({email:e,password:p,options:{data:{username:u}}});
-  if(r.error)return alert(r.error.message);
-  if(!r.data.session)return alert('Erősítsd meg az e-mail címedet a levélben kapott linkkel, utána lépj be.')}
- else{let le=u.toLowerCase();
-  if(!u.includes('@')){try{const{data}=await sb.rpc('email_for_username',{u});le=data||mail(u)}catch(x){le=mail(u)}}
-  r=await sb.auth.signInWithPassword({email:le,password:p});
-  if(r.error)return alert(r.error.message)}
- REG=false;
- await load(reg||!u.includes('@')?u:uname(r.data.user));
- if(reg&&gm(e)){try{await sb.from('vd_mail').upsert({user_id:UID,sender_email:e,recipient_email:'',auto:false,day:1,has_pass:false});await loadMail();if(V=='prof')draw()}catch(x){}}}
-async function forgot(){let e=$('#u').value.trim();
- if(!e.includes('@'))e=(prompt(tr('Add meg az e-mail címedet, erre küldjük a jelszó-visszaállító linket:'))||'').trim();
- e=e.toLowerCase();if(!e)return;
- if(!em(e))return alert('Adj meg érvényes e-mail címet.');
- const{error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});
- if(error)return alert(error.message);
- alert('Ha ez az e-mail cím regisztrálva van, elküldtük a jelszó-visszaállító linket.')}
-function newpass(){$('#app').innerHTML=`<main style="max-width:380px;margin:auto"><div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 style="color:#4caf7a;margin:0">Új jelszó beállítása</h2>${lsel()}</div><p><input id="n1" type="password" placeholder="Új jelszó" autocomplete="new-password"></p><p><input id="n2" type="password" placeholder="Új jelszó még egyszer" autocomplete="new-password"></p><div class="row"><button onclick="setPass()">Mentés</button></div></div></main>`}
-async function setPass(){const a=$('#n1').value,b=$('#n2').value;
- if(a.length<6)return alert('A jelszó legalább 6 karakter legyen.');
- if(a!==b)return alert('A két jelszó nem egyezik.');
- const{error}=await sb.auth.updateUser({password:a});
- if(error)return alert(error.message);
- RECOV=false;history.replaceState(null,'',location.pathname+location.search);
- const{data}=await sb.auth.getSession(),u=data.session&&data.session.user;
- if(!u){cur=null;return draw()}
- alert('Az új jelszó mentve.');await load(uname(u))}
+ const r=reg?await sb.auth.signUp({email:mail(u),password:p}):await sb.auth.signInWithPassword({email:mail(u),password:p});
+ if(r.error)return alert(r.error.message);
+ await load(u)}
 async function load(u){const r=await cloud();
  if(!r)return alert('Sikertelen belépés vagy nincs kapcsolat');
- cur=u;LS.vd_cur=u;UID=r.user.id;UE=r.user.email;
+ cur=u;LS.vd_cur=u;UID=r.user.id;
  const loc=LS['vd_d_'+u]?JSON.parse(LS['vd_d_'+u]):null;
  if(r.row?.data?.sheets){D=loc?merge(r.row.data,loc):r.row.data;base=Date.parse(r.row.updated_at)}
  else{D=loc||blank();base=null}
  if(!D.id)D.id=rid();
  if(!LS.vd_lang&&D.lang&&D.lang!=LANG)applyLang(D.lang);
  save();if(ch)sb.removeChannel(ch);listen();await loadMail();V='home';draw()}
-async function logout(){if(ch){sb.removeChannel(ch);ch=null}await sb.auth.signOut();LS.removeItem('vd_cur');cur=null;D=S=MC=null;base=null;REG=false;draw()}
-function go(v){V=v;draw();if(v=='ph')loadPh();if(v=='map')mapEnter();if(v=='prof')loadCo()}
+async function logout(){if(ch){sb.removeChannel(ch);ch=null}await sb.auth.signOut();LS.removeItem('vd_cur');cur=null;D=S=MC=null;base=null;draw()}
+function go(v){V=v;draw();if(v=='ph')loadPh();if(v=='map')mapEnter()}
 
-function draw(){if(RECOV)return newpass();if(!cur)return login();
+/* ---------- Basic / Advanced ---------- */
+const BAS=()=>!!D&&D.mode=='basic';
+const NAVI=()=>{const a=[['home','Kezdőlap'],['p','Jelenléti'],['t','Tankolás'],['cal','Naptár'],['map','Térkép'],['ph','Fényképek'],['b','Bérszámfejtés','Bér'],['prof','Profil']];
+ return BAS()?a.filter(x=>['p','t','ph','prof'].includes(x[0])):a};
+function setMode(v){D.mode=v;save();draw()}
+const svw=t=>(D.sv||{})[t]||(BAS()?'b':'a');
+function setSV(t,v){D.sv={...(D.sv||{}),[t]:v};save();draw()}
+let SDY=null;
+function sday(){const n=new Date(),k=sk(S),nd=new Date(S.y,S.m+1,0).getDate();
+ if(!SDY||SDY.k!=k)SDY={k,d:(n.getFullYear()==S.y&&n.getMonth()==S.m)?n.getDate():1};
+ if(SDY.d>nd)SDY.d=nd;return SDY.d}
+function setDay(v){sday();SDY.d=+v;draw()}
+function stepDay(n){const nd=new Date(S.y,S.m+1,0).getDate();SDY.d=Math.min(nd,Math.max(1,sday()+n));draw()}
+function dayCard(f,HH,nd){const d=sday(),x=S.rows[d]||{},hol=HH[S.m+'-'+d],
+ c=s=>s.replace(/^<td>|<\/td>$/g,''),F=(l,inner)=>`<label>${l}${inner}</label>`,
+ dopt=[...Array(nd)].map((_,i)=>[i+1,(i+1)+'. '+WD[new Date(S.y,S.m,i+1).getDay()]]),
+ fl=f?[F('TOUR/LKW NUMMER',c(I(d,'l',x,1))),F('Kennzeichen',c(I(d,'n',x,1))),F('Km Stand',c(I(d,'k',x))),F('Liter',c(I(d,'i',x))),F('AdBlue',c(I(d,'a',x)))]
+  :[F('Beginn (Uhrzeit)',c(Sl(d,'b',x,TO))),F('Ende (Uhrzeit)',c(Sl(d,'e',x,TO))),F('Pause',c(Sl(d,'p',x,PA))),
+    F('Dauer',`<div id="du${d}" style="margin-top:8px;font-size:20px">${fmt(dur(x))}</div>`),F('*',c(Sl(d,'x',x,ST))),F('Reiseweg',c(I(d,'r',x,1))),F('Spesen €',c(I(d,'s',x)))];
+ return `<div class="card"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button class="g" onclick="stepDay(-1)">‹</button><select onchange="setDay(this.value)">${opts(dopt,d)}</select><button class="g" onclick="stepDay(1)">›</button></div>
+ ${hol?`<div class="card nt" style="margin-top:10px">${esc(hn(hol))}</div>`:''}<div class="gr" style="margin-top:12px">${fl.join('')}</div></div>`}
+
+function draw(){if(!cur)return login();if(BAS()&&['home','cal','map','b'].includes(V))V='p';
  const c=V=='e'?S.t:V=='n'?NT:V;
- $('#app').innerHTML=`<nav><div class="nh"><b>Workplace</b>${lsel()}</div>${[['home','Kezdőlap'],['p','Jelenléti'],['t','Tankolás'],['cal','Naptár'],['map','Térkép'],['ph','Fényképek'],['b','Bérszámfejtés','Bér'],['prof','Profil']].map(([k,t,sh])=>`<button class="${c==k?'':'g'}" onclick="go('${k}')"><span class="ll">${t}</span><span class="ls">${sh||t}</span></button>`).join('')}<button class="g lo" onclick="logout()">Kilépés</button></nav><main><div class="mh"><b>Workplace</b>${lsel()}</div>${V=='home'?home():V=='p'||V=='t'?list(V):V=='n'?nv():V=='e'?edit():V=='ph'?ph():V=='b'?ber():V=='cal'?cal():V=='map'?mapv():prof()}</main>`;
+ $('#app').innerHTML=`<nav><div class="nh"><b>Workplace</b>${lsel()}</div>${NAVI().map(([k,t,sh])=>`<button class="${c==k?'':'g'}" onclick="go('${k}')"><span class="ll">${t}</span><span class="ls">${sh||t}</span></button>`).join('')}<button class="g lo" onclick="logout()">Kilépés</button></nav><main><div class="mh"><b>Workplace</b>${lsel()}</div>${V=='home'?home():V=='p'||V=='t'?list(V):V=='n'?nv():V=='e'?edit():V=='ph'?ph():V=='b'?ber():V=='cal'?cal():V=='map'?mapv():prof()}</main>`;
  if(V=='e')initSig();if(V=='map')initMap()}
-const home=()=>`<h2>Szia${D.name?', '+esc(D.name):''}!</h2><div class="big"><button onclick="go('p')">Jelenléti</button><button onclick="go('t')">Tankolás</button><button onclick="go('ph')">Fényképek</button></div>`;
+const home=()=>`<h2>Szia${D.name?', '+esc(D.name):''}!</h2><div class="big"><button onclick="go('p')">Jelenléti</button><button onclick="go('t')">Tankolás</button><button onclick="go('ph')">Fényképek</button><button onclick="go('b')">Bérszámfejtés</button></div>`;
 function list(t){const a=D.sheets.filter(s=>s.t==t).sort((a,b)=>b.y*12+b.m-a.y*12-a.m);
  return `<h2>${t=='p'?'Jelenléti ívek':'Tankolási ívek'}</h2>${t=='p'?soon():''}<div class="row" style="margin-bottom:12px"><button class="g" onclick="$('#imp').click()">Import (${t=='p'?'jelenléti':'tankolási'} PDF)</button><input id="imp" type="file" accept="application/pdf" hidden onchange="imp(this,'${t}')"></div>${a.map(s=>`<div class="card row" style="justify-content:space-between"><span>${ML(s.m)} ${s.y}</span><span><button onclick="op(${s.id})">Megnyitás</button> <button class="r" onclick="rm(${s.id})">✕</button></span></div>`).join('')||'<i>Még nincs ív</i>'}<button class="fab" onclick="NT='${t}';go('n')">+</button>`}
 function op(id){S=D.sheets.find(s=>s.id==id);go('e')}
@@ -392,7 +354,7 @@ function rm(id){if(!confirm('Törlöd az ívet?'))return;const x=D.sheets.find(s
 const nv=()=>{const n=new Date();return `<h2>Új ív</h2><div class="card row"><select id="nm">${opts(MO,n.getMonth())}</select><select id="ny">${opts(YR,n.getFullYear())}</select><button onclick="mkNew()">Létrehozás</button><button class="g" onclick="go('${NT}')">Mégse</button></div>`};
 function mkNew(){const m=+$('#nm').value,y=+$('#ny').value;
  S=D.sheets.find(s=>s.t==NT&&s.m==m&&s.y==y);
- if(!S){S={id:Date.now(),t:NT,y,m,name:D.name,company:D.company||'',rows:{},sig:D.sig||'',ts:Date.now()};D.sheets.push(S);save()}
+ if(!S){S={id:Date.now(),t:NT,y,m,name:D.name,rows:{},sig:D.sig||'',ts:Date.now()};D.sheets.push(S);save()}
  go('e')}
 
 const I=(d,f,w,l)=>`<td><input data-d="${d}" data-f="${f}" value="${esc(w[f])}"${l?` list="dl-${f}"`:''}></td>`;
@@ -403,9 +365,9 @@ function edit(){const f=S.t=='t',HH=holidays(S.y,bp().bl),nd=new Date(S.y,S.m+1,
    :Sl(d,'b',x,TO)+Sl(d,'e',x,TO)+Sl(d,'p',x,PA)+`<td id="du${d}">${fmt(dur(x))}</td>`+Sl(d,'x',x,ST)+I(d,'r',x,1)+I(d,'s',x))+'</tr>'}
  const H=f?['Nr.','TOUR/LKW NUMMER','Kennzeichen','Km Stand','Liter','AdBlue']:['Tag','Beginn (Uhrzeit)','Ende (Uhrzeit)','Pause','Dauer','*','Reiseweg','Spesen €'];
  return `${S.t=='p'?soon():''}<datalist id="dl-r">${dl('routes')}</datalist><datalist id="dl-l">${dl('lkw')}</datalist><datalist id="dl-n">${dl('kenn')}</datalist>
- <div class="card row"><b>${f?'Tankolás':'Jelenléti'}</b>${co(S)?`<b>${esc(co(S))}</b>`:''}<label>NAME <input id="nm" value="${esc(S.name)}"></label><label>MONAT <select id="sm">${opts(MO,S.m)}</select></label><label>JAHR <select id="sy">${opts(YR,S.y)}</select></label></div>
+ <div class="card row"><b>${f?'Tankolás':'E&V GmbH'}</b><label>NAME <input id="nm" value="${esc(S.name)}"></label><label>MONAT <select id="sm">${opts(MO,S.m)}</select></label><label>JAHR <select id="sy">${opts(YR,S.y)}</select></label><label>Nézet <select onchange="setSV('${S.t}',this.value)">${opts([['b','Basic'],['a','Advanced']],svw(S.t))}</select></label></div>
  ${hl.length?`<div class="card nt">Ünnepnap ebben a hónapban (${esc(bln())}): <b>${esc(hl.join(', '))}</b><br><small>A tartomány a Naptár fülön állítható.</small></div>`:''}
- <div class="wrap card"><table><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${r}</table></div>
+ ${svw(S.t)=='b'?dayCard(f,HH,nd):`<div class="wrap card"><table><tr>${H.map(h=>`<th>${h}</th>`).join('')}</tr>${r}</table></div>`}
  ${f?'':`<div class="card">Summe: <b id="tot">${fmt(tot(S))}</b> &nbsp; <small>* ${LEG}</small></div>`}
  <div class="card">Unterschrift des Arbeitnehmers:<br><canvas id="sg"></canvas><br><br><button class="g" onclick="clearSig()">Aláírás törlése</button></div>
  <div class="card row"><button onclick="mk(S).save(fn(S)+'.pdf')">PDF letöltés</button><button onclick="sendSheet()">Küldés e-mailben</button><button class="g" onclick="go('${S.t}')">Vissza</button></div>`}
@@ -416,7 +378,7 @@ document.addEventListener('change',ev=>{const t=ev.target;if(!S||V!='e')return;
  else if(t.dataset.d){const d=t.dataset.d,f=t.dataset.f,v=t.value.trim();(S.rows[d]=S.rows[d]||{})[f]=v;
   const L={r:'routes',l:'lkw',n:'kenn'}[f];
   if(L&&v&&!D[L].includes(v)){D[L].push(v);D.lt=Date.now();$('#dl-'+f).innerHTML=dl(L)}
-  if('bep'.includes(f)){$('#du'+d).textContent=fmt(dur(S.rows[d]));const o=$('#tot');if(o)o.textContent=fmt(tot(S))}}
+  if('bep'.includes(f)){const du=$('#du'+d);if(du)du.textContent=fmt(dur(S.rows[d]));const o=$('#tot');if(o)o.textContent=fmt(tot(S))}}
  else return;
  touch();if(t.id=='sm'||t.id=='sy')draw()});
 function touch(){if(S&&V=='e')S.ts=Date.now();save()}
@@ -443,8 +405,8 @@ function mk(s){const{jsPDF}=window.jspdf,d=new jsPDF(),f=s.t=='t',A=x=>String(x?
  if(LOGO){const dw=d.getTextWidth('MONAT/JAHR: '+MON[s.m]+' '+s.y);
   d.saveGraphicsState();d.setGState(new d.GState({opacity:LOGO_OP}));
   d.addImage(LOGO,'PNG',192-dw/2-LOGO_W/2,18-LOGO_H/2,LOGO_W,LOGO_H);d.restoreGraphicsState()}
- const cn=A(co(s));if(cn)d.text(cn,18,19);
- d.text('NAME: '+A(s.name),cn?18+d.getTextWidth(cn)+8:18,19);d.text('MONAT/JAHR: '+MON[s.m]+' '+s.y,192,19,{align:'right'});
+ if(!f)d.text('E&V GmbH',18,19);
+ d.text('NAME: '+A(s.name),f?18:55,19);d.text('MONAT/JAHR: '+MON[s.m]+' '+s.y,192,19,{align:'right'});
  const rows=[];for(let i=1;i<=31;i++){const w=s.rows[i]||{};
   rows.push(f?[i,w.l||'',w.n||'',w.k||'',w.i||'',w.a||'']:[i,w.b||'',w.e||'',w.p||'',fmt(dur(w)),w.x||'',A(w.r),w.s||''])}
  d.autoTable({startY:26,margin:{left:15,right:15},theme:'grid',
@@ -467,10 +429,9 @@ function mk(s){const{jsPDF}=window.jspdf,d=new jsPDF(),f=s.t=='t',A=x=>String(x?
 
 /* ---------- Bérszámfejtés (a havi jelenléti ívből számol; becslés a német szabályok szerint) ---------- */
 let BM=new Date().getMonth(),BY=new Date().getFullYear();
-/* base = havi alapbér (bh órára), hr = minimálbér/óra: a bh feletti órák, valamint a szabadság/beteg napok (vh óra/nap) ezzel */
-const BD={kl:'I',kids:0,bl:'BY',kirche:1,kvz:2.69,hr:13.90,gl:13.71,sp:28,satnet:125,vh:8,satH:0,base:2550,bh:160};
+const BD={kl:'I',kids:0,bl:'BY',kirche:1,kvz:2.69,hr:13.90,gl:13.71,sp:28,satnet:125,vh:0,satH:0,hol:1};
 const BLS=[['BW','Baden-Württemberg'],['BY','Bayern'],['BE','Berlin'],['BB','Brandenburg'],['HB','Bremen'],['HH','Hamburg'],['HE','Hessen'],['MV','Mecklenburg-Vorpommern'],['NI','Niedersachsen'],['NW','Nordrhein-Westfalen'],['RP','Rheinland-Pfalz'],['SL','Saarland'],['SN','Sachsen'],['ST','Sachsen-Anhalt'],['SH','Schleswig-Holstein'],['TH','Thüringen']];
-const BNUM=['kids','kvz','hr','gl','sp','satnet','vh','base','bh'],BBOOL=['kirche','satH'];
+const BNUM=['kids','kvz','hr','gl','sp','satnet','vh'],BBOOL=['kirche','satH','hol'];
 const bp=()=>({...BD,...(D.bp||{})});
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isNaN(n)?0:n};
 const r2=v=>Math.round((v+Number.EPSILON)*100)/100;
@@ -547,51 +508,32 @@ function st56(x){const W1=14071,W2=34939,W3=222260;x=Math.floor(x);let s;
  if(x>W2){s=up56(W2);if(x>W3)s+=(W3-W2)*.42+(x-W3)*.45;else s+=(x-W2)*.42}
  else{s=up56(x);if(x>W1){const v=s,h=up56(W1)+(x-W1)*.42;s=Math.min(h,v)}}
  return Math.floor(s)}
-function pvAN(P){let v=1.8;if(P.kids==0)v+=.6;else if(P.kids>=2)v-=.25*(Math.min(P.kids,5)-1);if(P.bl=='SN')v+=.5;return Math.round(v*100)/100}
+function pvAN(P){let v=1.8;if(P.kids==0)v+=.6;else if(P.kids>=2)v-=.25*(Math.min(P.kids,5)-1);if(P.bl=='SN')v+=.5;return v}
 function taxes(SB,P){
  const kvr=7.3+P.kvz/2,pvr=pvAN(P),kvb=Math.min(SB,69750/12),rvb=Math.min(SB,101400/12);
  const kv=r2(kvb*kvr/100),rv=r2(rvb*.093),av=r2(rvb*.013),pv=r2(kvb*pvr/100);
  const jr=SB*12,kl=P.kl,vr=Math.min(jr,101400)*.093,
   vkp=kl=='VI'?0:Math.min(jr,69750)*((.07+P.kvz/200)+pvr/100),valv=kl=='VI'?0:Math.min(jr,101400)*.013,
   vsp=Math.ceil(Math.max(vkp+vr,vr+Math.min(1900,valv+vkp))-1e-9),
-  efa=(kl=='II'&&P.kids>0)?4260+(P.kids-1)*240:0,anp=kl=='VI'?0:Math.min(jr,1230),sap=kl=='VI'?0:36,
-  zve=Math.floor(Math.max(0,jr-anp-sap-efa-vsp));
+  efa=kl=='II'?4260+Math.max(0,P.kids-1)*240:0,
+  zve=Math.floor(Math.max(0,jr-Math.min(jr,1230)-36-efa-vsp));
  const stx=kl=='III'?tarif(zve/2)*2:(kl=='V'||kl=='VI')?st56(zve):tarif(zve);
  const lst=Math.floor(stx*100/12)/100,free=20350*(kl=='III'?2:1),soliJ=stx>free?Math.min(stx*.055,(stx-free)*.119):0,
   soli=Math.floor(soliJ*100/12)/100,kr=(P.bl=='BW'||P.bl=='BY')?8:9,kst=P.kirche?r2(lst*kr/100):0;
  return{lst,kst,soli,kv,rv,av,pv,zve,vsp,kr,kvr,pvr}}
 
-/* szabadság/beteg napi óraszáma: az előző 3 hónap átlaga (§ 11 BUrlG), szombat nélkül */
-function refAvg(){let s=0,c=0;
- for(let k=1;k<=3;k++){const dt=new Date(BY,BM-k,1),y=dt.getFullYear(),m=dt.getMonth(),sh=D.sheets.find(x=>x.t=='p'&&x.y==y&&x.m==m);
-  if(!sh)continue;const n=new Date(y,m+1,0).getDate();
-  for(let d=1;d<=n;d++){const w=sh.rows[d]||{};if(!(w.b&&w.e)||new Date(y,m,d).getDay()==6)continue;s+=dur(w)||0;c++}}
- return c?s/c:0}
-
-/* Bérszámlálás:
-   - a ténylegesen ledolgozott órák (szombat nélkül, ha satH=0) időrendben töltik fel az alapbér óráit (bh, alapból 160),
-     az alapbér arányos: base/bh €/óra
-   - a bh feletti órák a minimálbérrel (hr) számolnak
-   - szabadság (U) és beteg (K) hétköznap: vh óra (alapból 8) × minimálbér
-   - ünnepnapon a szabadságot U-val kell jelölni (a cégnél így van), automatikus fizetett ünnepnap nincs */
 function calcB(){
  const P=bp(),n=new Date(BY,BM+1,0).getDate(),H=holidays(BY,P.bl),sh=D.sheets.find(s=>s.t=='p'&&s.y==BY&&s.m==BM),rows=sh?sh.rows:{},days=[];
  for(let d=1;d<=n;d++){const w=rows[d]||{},g=new Date(BY,BM,d).getDay(),worked=!!(w.b&&w.e);
   days.push({d,g,w,worked,mins:worked?dur(w):0,st:w.x||'',hol:H[BM+'-'+d]||''})}
- const pool=days.filter(x=>x.worked&&x.g!=6),cavg=pool.length?pool.reduce((a,x)=>a+x.mins,0)/pool.length:0,ravg=refAvg(),
-  avgMin=P.vh>0?P.vh*60:(ravg||cavg||480),
-  avgSrc=P.vh>0?L3('beállított érték','set value','eingestellter Wert'):ravg?L3('előző 3 hónap átlaga','average of the previous 3 months','Durchschnitt der letzten 3 Monate'):cavg?L3('a hónap átlaga','average of this month','Durchschnitt dieses Monats'):L3('alapérték','default','Standardwert'),
-  bh=P.bh>0?P.bh:160,brate=P.base/bh;
- let pm=0,sp=0,nSp=0,nSat=0,uD=0,nK=0,gr=0,cum=0,bsM=0,otM=0,bs=0,ot=0,hv=0;const S5={n25:0,n40:0,s50:0,h125:0,h150:0};
+ const pool=days.filter(x=>x.worked&&x.g!=6),avg=pool.length?pool.reduce((a,x)=>a+x.mins,0)/pool.length:480,avgMin=P.vh>0?P.vh*60:avg;
+ let pm=0,sp=0,nSp=0,nSat=0,uD=0,gr=0;const S5={n25:0,n40:0,s50:0,h125:0,h150:0};
  for(const x of days){const wk=x.g>=1&&x.g<=5;let pmin=0;x.kind='';
   if(x.worked){x.kind='w';pmin=(x.g==6&&!P.satH)?0:x.mins}
   else if(wk&&x.st=='U'){x.kind='U';pmin=avgMin;uD++}
-  else if(wk&&x.st=='K'){x.kind='K';pmin=avgMin;nK++}
-  x.pmin=pmin;pm+=pmin;
-  if(x.kind=='w'){const a=Math.max(0,Math.min(pmin,bh*60-cum)),b=pmin-a;cum+=pmin;bsM+=a;otM+=b;
-   const g1=a/60*brate,g2=b/60*P.hr;bs+=g1;ot+=g2;x.gross=g1+g2}
-  else{x.gross=pmin/60*P.hr;hv+=x.gross}
-  gr+=x.gross;
+  else if(wk&&x.st=='K'){x.kind='K';pmin=avgMin}
+  else if(wk&&x.hol&&P.hol&&!x.st){x.kind='F';pmin=avgMin}
+  x.pmin=pmin;pm+=pmin;x.gross=pmin/60*P.hr;gr+=x.gross;
   x.sp=(x.worked&&x.g!=6)?P.sp:0;sp+=x.sp;if(x.sp)nSp++;
   x.sat=(x.worked&&x.g==6)?P.satnet:0;if(x.sat)nSat++;
   if(x.worked){const r=surch(BY,BM,x.d,x.w,H);for(const k in S5)S5[k]+=r[k]}}
@@ -600,22 +542,19 @@ function calcB(){
  const tx=taxes(SB,P),ded=tx.lst+tx.kst+tx.soli+tx.kv+tx.rv+tx.av+tx.pv,rt=SB>0?ded/SB:0;
  for(const x of days){x.net=x.gross*(1-rt)+x.sat;x.tot=x.net+x.sp}
  const gesamt=SB+sp+surT,netto=gesamt-ded,satT=nSat*P.satnet;
- return{P,days,sh,pm,gr,bs,ot,hv,bsM,otM,sfnP,SB,sp,nSp,nSat,uD,nK,nW:wc,avgSrc,S5,A,surT,tx,ded,gesamt,netto,satT,payout:netto+satT,avgMin,sumNet:days.reduce((a,x)=>a+x.net,0),sumTot:days.reduce((a,x)=>a+x.tot,0)}}
+ return{P,days,sh,pm,gr,sfnP,SB,sp,nSp,nSat,uD,S5,A,surT,tx,ded,gesamt,netto,satT,payout:netto+satT,avgMin,sumNet:days.reduce((a,x)=>a+x.net,0),sumTot:days.reduce((a,x)=>a+x.tot,0)}}
 
 function payRes(){const c=calcB(),P=c.P,L=(t,v,b)=>`<div class="sm"><span>${t}</span><b>${v}</b></div>`;
- const rowsH=c.days.map(x=>{const lab=x.worked?fmt(x.mins):(x.kind=='U'?'U':x.kind=='K'?'K':x.st);
+ const rowsH=c.days.map(x=>{const lab=x.worked?fmt(x.mins):(x.kind=='U'?'U':x.kind=='K'?'K':x.kind=='F'?'Ü':x.st);
   return `<tr class="${(x.g==0||x.g==6)&&!x.worked?'we':''}"><td>${x.d}. ${WD[x.g]}${x.hol?' ★':''}</td><td>${lab}</td><td>${Cu(x.gross)}</td><td>${Cu(x.net)}</td><td>${Cu(x.sp)}</td><td><b>${Cu(x.tot)}</b></td></tr>`}).join('');
  const sl=[[c.S5.n25,c.A.n25,'Nachtzuschlag 25%'],[c.S5.n40,c.A.n40,'Nachtzuschlag 40% (0–4 Uhr)'],[c.S5.s50,c.A.s50,'Sonntagszuschlag 50%'],[c.S5.h125,c.A.h125,'Feiertagszuschlag 125%'],[c.S5.h150,c.A.h150,'Feiertagszuschlag 150%']].filter(x=>x[0]);
  const t=c.tx;
  return `${c.sh?'':'<div class="card">Erre a hónapra még nincs jelenléti ív, ezért minden érték nulla.</div>'}
  <div class="wrap card"><table class="pt"><tr><th>Nap</th><th>Óra</th><th>Bruttó €</th><th>Nettó €</th><th>Spesen €</th><th>Σ €</th></tr>${rowsH}
  <tr class="tt"><td>Σ</td><td>${hh(c.pm)}</td><td>${Cu(c.gr)}</td><td>${Cu(c.sumNet)}</td><td>${Cu(c.sp)}</td><td>${Cu(c.sumTot)}</td></tr></table>
- <small>★ ünnepnap (a kiválasztott Bundesland szerint). U szabadság (ünnepnapon is), K beteg: ezeken a napokon a hónap átlagos óraszámával fizetett. Szombat: fix nettó összeg, órabér nélkül. A napi nettó a havi levonások arányából számolt. Az éjszakai és a vasárnapi/ünnepi pótlék, valamint az SFN pflichtig csak lent adódik hozzá.</small></div>
+ <small>★ ünnepnap (a kiválasztott Bundesland szerint). U szabadság, K beteg, Ü fizetett ünnepnap: ezeken a nap a hónap átlagos óraszámával fizetett. Szombat: fix nettó összeg, órabér nélkül. A napi nettó a havi levonások arányából számolt. Az éjszakai és a vasárnapi/ünnepi pótlék, valamint az SFN pflichtig csak lent adódik hozzá.</small></div>
  <div class="card"><h3>Havi összesítés (bérpapír szerint)</h3>
- <p><small>${L3(`Napok: munka ${c.nW} (ebből szombat ${c.nSat}), szabadság ${c.uD}, beteg ${c.nK}. Szabadság/beteg napi óraszáma: ${hh(c.avgMin)} (${c.avgSrc}).`,`Days: worked ${c.nW} (of which Saturday ${c.nSat}), vacation ${c.uD}, sick ${c.nK}. Hours per vacation/sick day: ${hh(c.avgMin)} (${c.avgSrc}).`,`Tage: gearbeitet ${c.nW} (davon Samstag ${c.nSat}), Urlaub ${c.uD}, krank ${c.nK}. Stunden pro Urlaubs-/Krankheitstag: ${hh(c.avgMin)} (${c.avgSrc}).`)}</small></p>
- ${L('Alapbér: '+hh(c.bsM)+' óra',Eu(c.bs))}
- ${c.otM?L('Túlóra: '+hh(c.otM)+' óra × '+Eu(P.hr),Eu(c.ot)):''}
- ${c.hv?L('Szabadság/beteg: '+(c.uD+c.nK)+' nap × '+hh(c.avgMin)+' óra × '+Eu(P.hr),Eu(c.hv)):''}
+ ${L('Órabér: '+hh(c.pm)+' óra × '+Eu(P.hr),Eu(c.gr))}
  ${c.sfnP?L('023 SFN pflichtig (szabadság éjszakai pótléka, '+c.uD+' nap)',Eu(c.sfnP)):''}
  ${L('<b>Steuer-/SV-Brutto</b>','<b>'+Eu(c.SB)+'</b>')}
  ${c.sp?L('003/008 Spesen, adómentes ('+c.nSp+' nap × '+Eu(P.sp)+')',Eu(c.sp)):''}
@@ -623,7 +562,7 @@ function payRes(){const c=calcB(),P=c.P,L=(t,v,b)=>`<div class="sm"><span>${t}</
  ${L('<b>Gesamt-Brutto</b>','<b>'+Eu(c.gesamt)+'</b>')}</div>
  <div class="card"><h3>Levonások (becsült, Steuerklasse ${P.kl})</h3>
  ${L('Lohnsteuer','− '+Eu(t.lst))}${t.kst?L('Kirchensteuer ('+t.kr+'%)','− '+Eu(t.kst)):''}${t.soli?L('Solidaritätszuschlag','− '+Eu(t.soli)):''}
- ${L('KV-Beitrag ('+(t.kvr).toFixed(3).replace(/\.?0+$/,'').replace('.',',')+'%)','− '+Eu(t.kv))}${L('RV-Beitrag (9,3%)','− '+Eu(t.rv))}${L('AV-Beitrag (1,3%)','− '+Eu(t.av))}${L('PV-Beitrag ('+String(t.pvr).replace('.',',')+'%)','− '+Eu(t.pv))}
+ ${L('KV-Beitrag ('+(t.kvr).toFixed(3).replace(/0+$/,'').replace('.',',')+'%)','− '+Eu(t.kv))}${L('RV-Beitrag (9,3%)','− '+Eu(t.rv))}${L('AV-Beitrag (1,3%)','− '+Eu(t.av))}${L('PV-Beitrag ('+String(t.pvr).replace('.',',')+'%)','− '+Eu(t.pv))}
  ${L('<b>Netto-Verdienst (bérpapír szerint)</b>','<b>'+Eu(c.netto)+'</b>')}
  ${c.satT?L('Szombat fix, nettó ('+c.nSat+' × '+Eu(P.satnet)+')','+ '+Eu(c.satT)):''}
  <div class="sm"><span><b>Várható kifizetés összesen</b></span><b class="net">${Eu(c.payout)}</b></div></div>`}
@@ -639,8 +578,9 @@ function ber(){const P=bp(),o=(a,s)=>a.map(([v,t])=>`<option value="${v}"${v==s?
  <label><br><input type="checkbox" ${P.kirche?'checked':''} onchange="setB('kirche',this.checked)"> Egyházi adó fizetése</label></div></div>
  <div id="pr">${payRes()}</div>
  <div class="card"><details><summary>Beállítások</summary><br><div class="gr">
- ${f('base','Alapbér € (havi)')}${f('bh','Alapbér óraszáma')}${f('hr','Órabér € (minimálbér)')}${f('gl','Pótlékok alapórabére €')}${f('sp','Spesen €/nap (adómentes)')}${f('satnet','Szombat fix nettó €')}${f('kvz','KV Zusatzbeitrag %')}${f('vh','Szabadság/beteg nap órái (0 = a hónap átlaga)')}</div>
+ ${f('hr','Órabér € (minimálbér)')}${f('gl','Pótlékok alapórabére €')}${f('sp','Spesen €/nap (adómentes)')}${f('satnet','Szombat fix nettó €')}${f('kvz','KV Zusatzbeitrag %')}${f('vh','Szabadság/beteg nap órái (0 = a hónap átlaga)')}</div>
  <p><label><input type="checkbox" ${P.satH?'checked':''} onchange="setB('satH',this.checked)"> A szombati órák is órabéresek (alapból: csak a fix összeg)</label></p>
+ <p><label><input type="checkbox" ${P.hol?'checked':''} onchange="setB('hol',this.checked)"> Hétköznapra eső ünnepnap fizetett, ha nem dolgoztál</label></p>
  <small>Becslés. Alapok: Lohnsteuer a 2026-os BMF programablaufplan (§ 32a EStG tarifa, Vorsorgepauschale, Pauschbeträge) szerint, pótlékok a § 3b EStG szerint (éjszaka 20–06: 25%, éjfél előtt kezdett műszaknál 0–4 óra 40%, vasárnap 50%, ünnepnap 125%, 12.24. 14 órától, 12.25–26. és 05.01. 150%, 12.31. 14 órától 125%). A Kinderfreibetrag csak az egyházi adót és a Soli-t érinti, ezt nem számolja. A bérpapír a mérvadó.</small></details></div>`}
 function setB(k,v){D.bp={...(D.bp||{}),[k]:BNUM.includes(k)?num(v):BBOOL.includes(k)?(v?1:0):v};save();const o=$('#pr');if(o)o.innerHTML=payRes()}
 
@@ -777,30 +717,15 @@ async function imp(inp,want){const f=inp.files[0];inp.value='';if(!f)return;
    if(Object.keys(w).length)rows[d]=w}
   const y=+my[2],nm=(top.match(/NAME:\s*(.*?)\s*MONAT\/JAHR:/)||[])[1]||'',old=D.sheets.find(s=>s.t==t&&s.m==m&&s.y==y);
   if(old&&!confirm(`Már van ${ML(m)} ${y} ív, felülírod az importtal?`))return;
-  S={id:old?old.id:Date.now(),t,y,m,name:nm||D.name,company:(top.match(/^(.*?)\s*NAME:/)||[])[1]||'',rows,sig:old?old.sig:(D.sig||''),ts:Date.now()};
+  S={id:old?old.id:Date.now(),t,y,m,name:nm||D.name,rows,sig:old?old.sig:(D.sig||''),ts:Date.now()};
   D.sheets=D.sheets.filter(s=>!(s.t==t&&s.m==m&&s.y==y));D.sheets.push(S);save();go('e')}
  catch(e){alert('Az import nem sikerült. Csak az alkalmazás által készített jelenléti/tankolási PDF olvasható be.')}}
 
-/* ---------- Profil: cég (közös lista), bejelentkezési e-mail ---------- */
-const hasMail=()=>UE&&!/@vd-app\.hu$/i.test(UE);
-const coOpts=()=>{const n=CO.map(x=>x.name);if(D.company&&!n.includes(D.company))n.push(D.company);return '<option value="">–</option>'+n.map(x=>`<option value="${esc(x)}"${x==D.company?' selected':''}>${esc(x)}</option>`).join('')};
-async function loadCo(){try{const{data,error}=await sb.from('vd_companies').select('id,name,created_by').order('name');if(error)throw error;CO=data||[];COERR=''}catch(e){COERR=e.message||String(e)}if(V=='prof')draw()}
-async function addCo(){const n=$('#cn').value.trim();if(!n)return;
- const x=CO.find(y=>y.name.toLowerCase()==n.toLowerCase());
- if(!x){const{error}=await sb.from('vd_companies').insert({name:n});if(error)return alert(error.message)}
- D.company=x?x.name:n;save();await loadCo()}
-async function delCo(id){const x=CO.find(y=>y.id==id);if(!x||!confirm('Törlöd a céget a közös listából? Mindenki számára törlődik.'))return;
- const{error}=await sb.from('vd_companies').delete().eq('id',id);if(error)return alert(error.message);
- if(D.company==x.name){D.company='';save()}await loadCo()}
-
 function prof(){const M=MC||noMC('');
  return `<h2>Profil</h2><div class="card"><label>Teljes név<br><input value="${esc(D.name)}" onchange="D.name=this.value.trim();save()"></label></div>
- <div class="card"><h3>Cég</h3>${COERR?`<div class="card nt">A közös cégek listája nem érhető el: ${esc(COERR)}</div>`:''}
- <p><select onchange="D.company=this.value;save()">${coOpts()}</select></p>
- <div class="row"><input id="cn" placeholder="Új cég neve" onkeydown="if(event.key=='Enter')addCo()"><button onclick="addCo()">Cég hozzáadása</button></div>
- ${CO.map(x=>`<div class="row" style="justify-content:space-between;margin:4px 0">${esc(x.name)}${x.created_by===UID?`<button class="r" onclick="delCo('${x.id}')">✕</button>`:''}</div>`).join('')}</div>
+ <div class="card"><h3>Mód</h3><select onchange="setMode(this.value)">${opts([['adv','Advanced'],['basic','Basic']],D.mode||'adv')}</select><p><small>Basic: csak Jelenléti, Tankolás, Fényképek (és a Profil). Advanced: minden menüpont.</small></p></div>
  <div class="card"><h3>E-mail küldés (saját Gmail)</h3>
- <p><label>Saját Gmail-cím (erről megy a levél)<br><input id="ms" value="${esc(M.sender_email)}"></label><br><small>Erre a címre jön a jelszó-visszaállító link is.</small></p>
+ <p><label>Saját Gmail-cím (erről megy a levél)<br><input id="ms" value="${esc(M.sender_email)}"></label></p>
  <p><label>Fogadó e-mail cím<br><input id="mr" value="${esc(M.recipient_email)}"></label></p>
  <p><label><input type="checkbox" id="ma" ${M.auto?'checked':''}> Automatikus küldés havonta, ennyedikén: <select id="md">${opts(DY,M.day)}</select></label></p>
  <button onclick="saveMailCfg()">Mentés</button></div>
@@ -814,7 +739,5 @@ function del(k,i){D[k].splice(i,1);D.lt=Date.now();save();draw()}
 
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');
 loadLogo();
-sb.auth.getSession().then(({data})=>{
- if(/error_code=otp_expired|error=access_denied/.test(location.hash)){history.replaceState(null,'',location.pathname+location.search);alert('A link lejárt vagy érvénytelen, kérj újat.')}
- const u=data.session?.user;if(RECOV)return draw();u?load(uname(u)):(cur=null,draw())});
+sb.auth.getSession().then(({data})=>{const u=data.session?.user.email.split('@')[0];u?load(u):(cur=null,draw())});
 </script></body></html>
